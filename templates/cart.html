@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Your cart · Northstar Market{% endblock %}
+{% block content %}
+<section class="section narrow">
+  <p class="eyebrow">YOUR SELECTION</p>
+  <h1>Your cart</h1>
+  {% if items %}
+    <div class="cart-list">
+      {% for item in items %}
+        <article class="cart-row">
+          {% if item.media_filename %}
+            {% set extension = item.media_filename.rsplit('.', 1)[-1].lower() %}
+            {% if extension in ['mp4', 'webm'] %}
+              <video class="cart-thumb" src="{{ url_for('static', filename='uploads/' ~ item.media_filename) }}" muted playsinline></video>
+            {% else %}
+              <img class="cart-thumb" src="{{ url_for('static', filename='uploads/' ~ item.media_filename) }}" alt="">
+            {% endif %}
+          {% else %}
+            <div class="cart-thumb placeholder"></div>
+          {% endif %}
+          <div class="cart-product"><h3>{{ item.name }}</h3><span>{{ money(item.price_cents) }} each</span></div>
+          <form class="quantity-form" method="post" action="{{ url_for('update_cart', product_id=item.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label>Qty <input type="number" name="quantity" min="1" max="99" value="{{ item.quantity }}"></label>
+            <button class="text-button" type="submit">Update</button>
+          </form>
+          <form method="post" action="{{ url_for('remove_from_cart', product_id=item.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="text-button" type="submit">Remove</button>
+          </form>
+          <strong>{{ money(item.price_cents * item.quantity) }}</strong>
+        </article>
+      {% endfor %}
+    </div>
+    <div class="cart-total"><span>Subtotal</span><strong>{{ money(total) }}</strong></div>
+    <section class="billing-section">
+      <p class="eyebrow">DELIVERY DETAILS</p>
+      <h2>Billing information</h2>
+      <form method="post" action="{{ url_for('checkout') }}" class="form-card billing-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="billing-grid">
+          <label>First name
+            <input name="first_name" maxlength="100" autocomplete="given-name" required value="{{ request.form.get('first_name', '') }}">
+          </label>
+          <label>Last name
+            <input name="last_name" maxlength="100" autocomplete="family-name" required value="{{ request.form.get('last_name', '') }}">
+          </label>
+          <label>Country
+            <select id="country" name="country" autocomplete="country" required>
+              <option value="">Choose a country</option>
+              {% for code, name in countries %}
+                <option value="{{ code }}" {% if request.form.get('country', 'US') == code %}selected{% endif %}>{{ name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>Street address
+            <input name="street_address" maxlength="250" autocomplete="street-address" required value="{{ request.form.get('street_address', '') }}">
+          </label>
+          <label>State (required for U.S. addresses)
+            <select id="state" name="state" autocomplete="address-level1">
+              <option value="">Choose a state</option>
+              {% for code, name in us_states %}
+                <option value="{{ code }}" {% if request.form.get('state', '') == code %}selected{% endif %}>{{ name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>ZIP / postal code
+            <input name="zip_code" maxlength="20" autocomplete="postal-code" required value="{{ request.form.get('zip_code', '') }}">
+          </label>
+          <label>Phone
+            <input name="phone" type="tel" maxlength="40" autocomplete="tel" required value="{{ request.form.get('phone', '') }}">
+          </label>
+          <label>Email address
+            <input name="email" type="email" maxlength="254" autocomplete="email" required value="{{ request.form.get('email', '') }}">
+          </label>
+        </div>
+        <fieldset class="payment-methods">
+          <legend>Payment method <span class="muted small">(not processed yet)</span></legend>
+          <div class="payment-options">
+            {% for method in payment_methods %}
+              <label class="payment-option">
+                <input type="radio" name="payment_method" value="{{ method }}" required {% if request.form.get('payment_method') == method %}checked{% endif %}>
+                <span>{{ method }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        <div class="info-box">
+          <strong>Payment processing is unavailable</strong>
+          <p>No payment is processed. Billing details are not stored or emailed; only your email address is used for the order-summary receipt. The payment selection is not processed.</p>
+        </div>
+        <button class="button button-dark" type="submit">Submit order request · {{ money(total) }}</button>
+      </form>
+    </section>
+    <script>
+      const countrySelect = document.getElementById("country");
+      const stateSelect = document.getElementById("state");
+      const updateStateRequirement = () => {
+        stateSelect.required = countrySelect.value === "US";
+        if (!stateSelect.required) stateSelect.value = "";
+      };
+      countrySelect.addEventListener("change", updateStateRequirement);
+      updateStateRequirement();
+    </script>
+  {% else %}
+    <div class="empty-state"><p>Your cart is waiting for something good.</p><a class="text-link" href="{{ url_for('index') }}">Continue shopping →</a></div>
+  {% endif %}
+</section>
+{% endblock %}

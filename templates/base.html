@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A simple independent online shop.">
+  <title>{% block title %}Northstar Market{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}">NORTHSTAR <span>MARKET</span></a>
+    <nav>
+      <a href="{{ url_for('index') }}">Shop</a>
+      <a class="cart-link" href="{{ url_for('cart') }}" aria-label="Shopping cart, {{ cart_count }} {{ 'item' if cart_count == 1 else 'items' }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L22 8H6"></path>
+          <circle cx="10" cy="20" r="1.2"></circle>
+          <circle cx="18" cy="20" r="1.2"></circle>
+        </svg>
+        <span class="cart-count" aria-hidden="true">{{ cart_count }}</span>
+      </a>
+      <a href="{{ url_for('admin_products') }}">Admin</a>
+    </nav>
+  </header>
+  <main class="page">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="notices" role="status">
+          {% for category, message in messages %}
+            <p class="notice {{ category }}">{{ message }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer">
+    <span>Northstar began with one idea: everyday discoveries should feel special.</span>
+    <div class="social-links">
+      {% if telegram_url %}<a href="{{ telegram_url }}" target="_blank" rel="noopener noreferrer">Telegram</a>{% endif %}
+      {% if tiktok_url %}<a href="{{ tiktok_url }}" target="_blank" rel="noopener noreferrer">TikTok</a>{% endif %}
+    </div>
+  </footer>
+</body>
+</html>

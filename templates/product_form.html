@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if product else 'Add' }} product · Northstar Market{% endblock %}
+{% block content %}
+<section class="section narrow">
+  <p class="eyebrow">STORE MANAGEMENT</p>
+  <h1>{{ 'Edit product' if product else 'Add a product' }}</h1>
+  <form method="post" enctype="multipart/form-data" class="form-card">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="name">Name</label>
+    <input id="name" name="name" maxlength="120" required value="{{ request.form.get('name', product.name if product else '') }}">
+    <label for="price">Price (USD)</label>
+    <input id="price" name="price" type="number" min="0.01" max="100000000" step="0.01" required value="{{ request.form.get('price', ('%.2f'|format(product.price_cents / 100)) if product else '') }}">
+    <label for="description">Description</label>
+    <textarea id="description" name="description" rows="5" maxlength="5000" required>{{ request.form.get('description', product.description if product else '') }}</textarea>
+    <label for="media">Product photos or videos (up to 8)</label>
+    <input id="media" name="media" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.webm" multiple>
+    <span class="muted small">Select up to 8 JPG, PNG, WEBP, GIF, MP4, or WEBM files (16 MB total). Leave blank to keep current media; selecting files replaces it.</span>
+    {% if existing_media %}
+      <div class="existing-gallery">
+        <span class="muted small">Current product media</span>
+        <div>
+          {% for filename in existing_media %}
+            {% set extension = filename.rsplit('.', 1)[-1].lower() %}
+            {% if extension in ['mp4', 'webm'] %}
+              <video src="{{ url_for('static', filename='uploads/' ~ filename) }}" muted playsinline></video>
+            {% else %}
+              <img src="{{ url_for('static', filename='uploads/' ~ filename) }}" alt="Current product media">
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+    <div class="form-actions">
+      <button class="button button-dark" type="submit">Save product</button>
+      <a class="text-link" href="{{ url_for('admin_products') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

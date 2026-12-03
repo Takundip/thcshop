@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Shop · Northstar Market{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">A LITTLE WONDER, EVERY DAY.</p>
+  <h1>Good things.<br><em>Found here.</em></h1>
+  <p>Discover useful, well-chosen pieces for the way you live.</p>
+  <a class="button button-dark" href="#products">Explore the collection</a>
+</section>
+<section id="products" class="section">
+  <div class="section-heading">
+    <div><p class="eyebrow">CURATED FOR YOU</p><h2>Shop the collection</h2></div>
+    <a class="text-link" href="{{ url_for('cart') }}">View cart →</a>
+  </div>
+  {% if products %}
+    <div class="product-grid">
+      {% for product in products %}
+        <article class="product-card">
+          <div class="media-frame" aria-label="{{ product.name }}">
+            {% if product.media_gallery %}
+              <div class="product-gallery {{ 'single' if product.media_gallery|length == 1 else '' }}">
+                {% for filename in product.media_gallery %}
+                  {% set extension = filename.rsplit('.', 1)[-1].lower() %}
+                  {% if extension in ['mp4', 'webm'] %}
+                    <video src="{{ url_for('static', filename='uploads/' ~ filename) }}" muted controls playsinline preload="metadata"></video>
+                  {% else %}
+                    <img src="{{ url_for('static', filename='uploads/' ~ filename) }}" alt="{{ product.name }}" loading="lazy">
+                  {% endif %}
+                {% endfor %}
+              </div>
+            {% else %}
+              <span class="media-placeholder">NORTHSTAR</span>
+            {% endif %}
+          </div>
+          <div class="product-info" id="product-{{ product.id }}">
+            <div><h3>{{ product.name }}</h3><span class="price">{{ money(product.price_cents) }}</span></div>
+            <p>{{ product.description }}</p>
+            <form method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="button button-light" type="submit">Add to cart</button>
+            </form>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state"><h3>Your next favorite is on its way.</h3><p>Products will appear here once they are added by the store admin.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Order recorded · Northstar Market{% endblock %}
+{% block content %}
+<section class="section narrow completion">
+  <p class="eyebrow">THANK YOU</p>
+  <h1>Your order is recorded.</h1>
+  <p>Reference: <strong>{{ order_id }}</strong></p>
+  <p class="muted">This is a demo order and no payment was taken.</p>
+  <a class="button button-dark" href="{{ url_for('index') }}">Back to the shop</a>
+</section>
+{% endblock %}
